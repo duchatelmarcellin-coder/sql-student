@@ -1,0 +1,291 @@
+<title>SQL Student</title>
+<meta name="claude:search" content="Site de téléchargement de SQL Student, une application qui émule MySQL et MariaDB pour réviser le SQL en BTS SIO. On y télécharge l'appli pour Windows, Mac ou Linux, on l'essaie dans le navigateur, on rejoint une classe avec l'adresse du prof et on peut faire un don. Style sombre gris graphite façon macOS, comme une page produit d'application.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday : page produit d'une appli d'étudiant, sobre et soignée
+   IDEA la page est une fenêtre de l'appli : même graphite macOS, même bleu, mêmes onglets
+   PICTURE la fenêtre de SQL Student en grand, avec une requête, ses résultats et les curseurs de deux camarades
+   COLOUR fond #1c1c1e, panneaux #262628, encre #ececf0, bleu #0a84ff, vert #32d74b, touches orange/rose des curseurs
+   TYPE Inter 700 (titres) + Inter, JetBrains Mono pour le code
+   LAYOUT titre et boutons à gauche, fenêtre à droite sur grand écran ; empilés sur téléphone (titre, fenêtre, boutons) */
+:root{color-scheme:dark;--bg:#1c1c1e;--bg2:#161617;--card:#262628;--card2:#2c2c2e;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#ececf0;--ink2:#aeaeb4;--ink3:#85858b;--accent:#0a84ff;--accent-soft:rgba(10,132,255,.16);--green:#32d74b;--orange:#ff9f0a;--pink:#ff375f;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:rgba(28,28,30,.9);z-index:20}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(28,28,30,.82);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:16px}
+.brand svg{width:30px;height:30px}
+.navl{display:flex;gap:20px;margin-left:auto;font-size:14px}
+.navl a{text-decoration:none;color:var(--ink2)}
+.navl a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font:600 15px/1 inherit;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+.btn:hover{background:#38383b}.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff}
+.btn.primary:hover{background:#2b94ff}
+.btn.sm{height:34px;padding:0 13px;font-size:13.5px;border-radius:8px}
+.btn svg{width:17px;height:17px;flex:none}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+section{padding-block:clamp(48px,7vw,96px)}
+h1{font-size:clamp(36px,5.2vw,58px);line-height:1.05;letter-spacing:-.025em;margin:0 0 18px;font-weight:750}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:720}
+h3{font-size:18px;margin:0 0 6px;letter-spacing:-.01em}
+.lead{font-size:clamp(17px,1.7vw,19px);color:var(--ink2);max-width:34em;margin:0 0 26px}
+.sub{color:var(--ink2);max-width:40em;margin:0 0 30px}
+.pm{color:var(--ink3);font-size:13.5px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,4vw,56px);align-items:center;padding-top:clamp(36px,5vw,72px)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.ver{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);background:var(--card);border:1px solid var(--line);padding:5px 11px;border-radius:20px;margin-bottom:20px}
+.ver i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(50,215,75,.18)}
+/* fenêtre de l'appli (dessin) */
+.win{border-radius:12px;background:#1e1e1f;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.8);overflow:hidden;font-size:12.5px}
+.tb{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;background:#2a2a2c;border-bottom:1px solid #000}
+.tl{display:flex;gap:7px}.tl i{width:11px;height:11px;border-radius:50%;display:block}
+.seg{display:flex;gap:2px;margin:0 auto;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:7px;padding:2px}
+.seg span{padding:3px 10px;border-radius:5px;color:var(--ink2);white-space:nowrap}
+.seg span.on{background:#5a5a5f;color:#fff}
+.tbb{background:var(--accent);color:#fff;border-radius:6px;padding:4px 10px;font-weight:600;white-space:nowrap}
+.wbody{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.side{background:#232325;border-right:1px solid var(--line);padding:10px 8px;color:var(--ink2)}
+.side b{display:block;font-size:10.5px;color:var(--ink3);margin:2px 6px 6px;font-weight:600}
+.side div{padding:4px 6px;border-radius:5px;display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}
+.side div.on{background:var(--accent-soft);color:#fff}
+.side div.u{justify-content:flex-start}
+.side em{font-style:normal;color:var(--ink3);font-size:11px}
+.code{position:relative;background:#171718;font:12.5px/21px var(--mono);padding:10px 0;min-height:170px}
+.ln{display:grid;grid-template-columns:34px minmax(0,1fr);white-space:pre;overflow:hidden}
+.ln>i{font-style:normal;text-align:right;padding-right:12px;color:#5f5f65}
+.k{color:#ff6fa5;font-weight:600}.f{color:#64d2ff}.s{color:#ffb86b}.n{color:#d6c26b}.c{color:#7f8f9f;font-style:italic}
+.cur{position:absolute;width:2px;height:21px;background:var(--cc)}
+.cur::after{content:attr(data-n);position:absolute;left:-1px;bottom:100%;background:var(--cc);color:#111;font:600 10.5px/1 Inter,system-ui,sans-serif;padding:3px 6px;border-radius:5px 5px 5px 0;white-space:nowrap}
+.ptr{position:absolute;width:15px;height:15px}
+.ptr svg{width:15px;height:15px;fill:var(--cc);stroke:#fff;stroke-width:1.2}
+.ptr span{position:absolute;left:12px;top:13px;background:var(--cc);color:#111;font:600 10.5px/1 Inter,system-ui,sans-serif;padding:3px 7px;border-radius:8px;white-space:nowrap}
+.res{border-top:1px solid var(--line);background:#1e1e1f}
+.res-h{display:flex;gap:14px;padding:7px 12px;color:var(--ink3);font-size:11.5px;border-bottom:1px solid var(--line)}
+.res-h b{color:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%}
+td,th{padding:4px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+th{color:var(--ink2);font-weight:600;font-size:11.5px}
+td.num{text-align:right;color:var(--n,#d6c26b);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){.typing::after{content:"";display:inline-block;width:2px;height:15px;background:#fff;vertical-align:-3px;margin-left:1px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}}
+/* téléchargements */
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+.os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;position:relative}
+.card.me{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.card .tag{position:absolute;top:14px;right:14px;font-size:11.5px;font-weight:600;color:#64b0ff;background:var(--accent-soft);padding:3px 9px;border-radius:10px}
+.osic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#333336}
+.osic svg{width:24px;height:24px;fill:var(--ink)}
+.dl{display:grid;gap:8px}
+.dl a{display:flex;align-items:center;gap:10px;text-decoration:none;padding:10px 12px;border-radius:10px;background:#303033;border:1px solid var(--line)}
+.dl a:hover{background:#38383b}
+.dl a.main{background:var(--accent);border-color:transparent}
+.dl a.main:hover{background:#2b94ff}
+.dl a.main .sz{color:rgba(255,255,255,.75)}
+.dl svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dl b{font-weight:600;font-size:14px}
+.dl .sz{margin-left:auto;font-size:12.5px;color:var(--ink3);white-space:nowrap}
+.steps{margin:0;padding-left:18px;color:var(--ink2);font-size:14px;display:grid;gap:3px}
+details{font-size:13.5px;color:var(--ink2)}
+summary{cursor:pointer;color:var(--ink);font-weight:500}
+code{font:13px var(--mono);background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;color:#e3e3e8}
+pre.term{font:13px/1.6 var(--mono);background:#111112;border:1px solid var(--line);border-radius:9px;padding:10px 12px;overflow-x:auto;margin:8px 0 0;color:#e3e3e8}
+.web{margin-top:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.web p{margin:0;flex:1 1 280px;color:var(--ink2)}
+/* classe */
+.cls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.join{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.join label{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.inp{flex:1 1 220px;height:44px;border-radius:10px;border:1px solid var(--line2);background:#1a1a1c;color:var(--ink);font:16px var(--mono);padding:0 13px;outline:none}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.msg{min-height:22px;font-size:13.5px;margin-top:8px;color:var(--ink3)}
+.msg.err{color:#ff8a80}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.mini{background:#232325;border:1px solid var(--line);border-radius:11px;padding:14px}
+.mini h4{margin:0 0 6px;font-size:14px}
+.mini ol{margin:0;padding-left:17px;color:var(--ink2);font-size:13.5px;display:grid;gap:3px}
+.mini code{overflow-wrap:anywhere;white-space:normal}
+/* fonctionnalités */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ft{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.ft .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:#64b0ff;margin-bottom:12px}
+.ft .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ft p{margin:0;color:var(--ink2);font-size:14.5px}
+.ft.big{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+/* dons */
+.don{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pot{background:linear-gradient(180deg,#2a2a2d,#232325);border:1px solid var(--line2);border-radius:16px;padding:24px}
+.amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.amt{height:48px;border-radius:10px;border:1px solid var(--line2);background:#303033;color:var(--ink);font:700 17px/1 inherit;cursor:pointer}
+.amt[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:#fff}
+.uses{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.uses li{display:flex;gap:12px;color:var(--ink2)}
+.uses b{color:var(--ink);display:block}
+.uses i{flex:none;width:30px;height:30px;border-radius:8px;background:#333336;display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--green);font-size:14px}
+footer{border-top:1px solid var(--line);padding-block:28px 40px;color:var(--ink3);font-size:13.5px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:980px){.navl{display:none}.feat{grid-template-columns:1fr 1fr}.ft.big{grid-column:span 2}.feat .ft:last-child{grid-column:span 2}}
+@media(max-width:860px){.hero,.cls,.don{grid-template-columns:minmax(0,1fr)}.os{grid-template-columns:minmax(0,1fr)}.hero .pic{order:2}.hero .txt{order:1}}
+@media(max-width:600px){.feat,.ft.big,.two{grid-template-columns:minmax(0,1fr)}.ft.big{grid-column:auto}.wbody{grid-template-columns:minmax(0,1fr)}.side{display:none}.seg span:not(.on){display:none}.tbb{font-size:0;padding:4px 9px}.tbb::before{content:"▶";font-size:12px}.amts{grid-template-columns:repeat(2,minmax(0,1fr))}nav .btn{display:none}.cta .btn{flex:1 1 auto}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<nav><div class="wrap"><a class="brand" href="#top"><svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a50"/><stop offset="1" stop-color="#1f1f22"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ab0ff"/><stop offset="1" stop-color="#0a6cff"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#lg1)"/><rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="none" stroke="rgba(255,255,255,.16)"/><ellipse cx="32" cy="18" rx="16" ry="6" fill="url(#lg2)"/><path d="M16 18v26c0 3.3 7.2 6 16 6s16-2.7 16-6V18c0 3.3-7.2 6-16 6s-16-2.7-16-6z" fill="url(#lg2)" opacity=".92"/><path d="M16 27c0 3.3 7.2 6 16 6s16-2.7 16-6M16 36c0 3.3 7.2 6 16 6s16-2.7 16-6" fill="none" stroke="#0b2a55" stroke-width="2" opacity=".5"/><ellipse cx="32" cy="18" rx="16" ry="6" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/></svg><span>SQL Student</span></a>
+<div class="navl"><a href="#telecharger">Télécharger</a><a href="#classe">Rejoindre une classe</a><a href="#fonctions">Fonctionnalités</a><a href="#don">Faire un don</a></div>
+<a class="btn primary sm" href="#telecharger">Télécharger</a></div></nav>
+
+<header class="wrap hero" id="top">
+<div class="txt">
+<span class="ver"><i></i>Version <span id="v">2.4.1</span> · gratuite</span>
+<h1>Le SQL du BTS SIO, sans rien installer d’autre</h1>
+<p class="lead">SQL Student imite un vrai serveur MySQL / MariaDB. Tu écris tes requêtes, tu suis le cours, tu vérifies tes exercices et tu travailles en classe à plusieurs, en direct.</p>
+<div class="cta"><a class="btn primary" id="heroDl" href="#telecharger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span>Télécharger</span></a><a class="btn" id="heroWeb" href="app/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg><span>Essayer dans le navigateur</span></a></div>
+<p class="pm" id="heroOs">Windows · Mac · Linux — base open_data incluse, fonctionne hors ligne.</p>
+</div>
+<div class="pic" aria-label="Aperçu de l’application SQL Student">
+<div class="win">
+<div class="tb"><div class="tl"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><div class="seg"><span>Requêtes</span><span>Cours</span><span>Questions</span><span class="on">Scripts partagés</span></div><span class="tbb">▶ Exécuter</span></div>
+<div class="wbody">
+<div class="side"><b>Bases de données</b><div class="on">open_data <em>active</em></div><div>commune <em>34 328</em></div><div>departement <em>96</em></div><div>region <em>13</em></div><b style="margin-top:12px">En ligne</b><div class="u"><span style="color:#ff9f0a">●</span> Alice</div><div class="u"><span style="color:#ff375f">●</span> Prof</div></div>
+<div>
+<div class="code" id="code">
+<div class="ln"><i>1</i><span class="c">-- TP jointures (binôme)</span></div>
+<div class="ln"><i>2</i><span><span class="k">SELECT</span> r.libelle <span class="k">AS</span> region, <span class="f">COUNT</span>(*) <span class="k">AS</span> nb</span></div>
+<div class="ln"><i>3</i><span><span class="k">FROM</span> region r</span></div>
+<div class="ln"><i>4</i><span><span class="k">JOIN</span> departement d <span class="k">ON</span> d.id_region = r.id</span></div>
+<div class="ln"><i>5</i><span><span class="k">GROUP BY</span> r.libelle <span class="k">ORDER BY</span> nb <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">4</span>;<span class="typing"></span></span></div>
+<div class="cur" style="--cc:#ff9f0a;left:250px;top:73px" data-n="Alice"></div>
+<div class="ptr" style="--cc:#ff375f;left:63%;top:118px"><svg viewBox="0 0 16 16"><path d="M2 1.5l11.5 6.2-5 1.4-2.3 4.8z"/></svg><span>Prof</span></div>
+</div>
+<div class="res"><div class="res-h"><b>Résultat 4</b><span>4 lignes · 2 ms</span></div>
+<table><thead><tr><th>#</th><th>region</th><th style="text-align:right">nb</th></tr></thead><tbody>
+<tr><td style="color:#5f5f65">1</td><td>Occitanie</td><td class="num">13</td></tr><tr><td style="color:#5f5f65">2</td><td>Nouvelle-Aquitaine</td><td class="num">12</td></tr><tr><td style="color:#5f5f65">3</td><td>Auvergne-Rhône-Alpes</td><td class="num">12</td></tr><tr><td style="color:#5f5f65">4</td><td>Grand Est</td><td class="num">10</td></tr></tbody></table></div>
+</div></div></div></div>
+</header>
+
+<section class="band" id="telecharger"><div class="wrap">
+<h2>Télécharger SQL Student</h2>
+<p class="sub">Choisis ton système. L’installeur est le plus simple ; la version sans installation marche aussi sur les PC où tu n’as pas les droits administrateur.</p>
+<div class="os" id="os"></div>
+<div class="web"><div class="osic" style="background:var(--accent-soft)"><svg viewBox="0 0 24 24" style="fill:none;stroke:#64b0ff;stroke-width:1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3z"/></svg></div>
+<p><b style="color:var(--ink)">Pas de droits pour installer ? Sur iPhone ou tablette ?</b><br>La version navigateur fait tout sauf créer une classe : éditeur, cours, questions, export des scripts.</p>
+<a class="btn" href="app/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg><span>Ouvrir la version navigateur</span></a></div>
+</div></section>
+
+<section class="wrap" id="classe"><div class="cls">
+<div><h2>Rejoindre une classe</h2>
+<p class="sub">Ton prof ouvre la classe sur son PC et te donne une adresse. Colle-la ici : la classe s’ouvre dans ton navigateur, sans rien installer. Ensuite, prénom, identifiant et mot de passe : la première fois, ton compte est créé.</p>
+<div class="two"><div class="mini"><h4>En salle</h4><ol><li>Adresse du type <code>192.168.10.5</code></li><li>Même réseau que le PC du prof</li></ol></div><div class="mini"><h4>Depuis chez toi</h4><ol><li>Adresse <code>https://….trycloudflare.com</code></li><li>Elle change à chaque cours</li></ol></div></div>
+</div>
+<form class="join" id="joinF" novalidate>
+<label for="addr">Adresse de la classe</label>
+<div class="row"><input class="inp" id="addr" autocomplete="off" spellcheck="false" placeholder="192.168.10.5 ou https://…trycloudflare.com"><button class="btn primary" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Rejoindre</span></button></div>
+<div class="msg" id="joinMsg" aria-live="polite"></div>
+<p class="pm" style="margin:14px 0 0">Tu as l’application ? Écran des projets → « Rejoindre une classe » : en salle, la classe apparaît toute seule.</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h3>Tu es prof ?</h3>
+<ol class="steps"><li>Installe SQL Student sur ton PC.</li><li>Écran des projets → « Créer une classe » : nom, identifiant, mot de passe.</li><li>Onglet Classe : donne l’adresse affichée, ou « Ouvrir la classe sur internet » pour les élèves à la maison.</li></ol>
+</form>
+</div></section>
+
+<section class="band" id="fonctions"><div class="wrap">
+<h2>Tout le TP SQL dans une seule appli</h2>
+<p class="sub">Pensée pour le BTS SIO : les mêmes résultats qu’un vrai MySQL, les exercices du cours et le travail en classe.</p>
+<div class="feat">
+<div class="ft big"><div><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M10 12v5M14 11v5" stroke-width="2.2"/></svg></div><h3>Scripts partagés en temps réel</h3><p>Écris un script à plusieurs, comme sur Canva : chacun voit le texte, le curseur et la souris des autres, avec leur prénom. Ctrl+Z n’annule que tes propres changements.</p></div>
+<div class="win" style="font-size:12px"><div class="code" style="min-height:0;padding:12px 0"><div class="ln"><i>1</i><span><span class="k">SELECT</span> nom, <span class="f">UPPER</span>(nom)</span></div><div class="ln"><i>2</i><span><span class="k">FROM</span> commune</span></div><div class="ln"><i>3</i><span><span class="k">WHERE</span> code_postal <span class="k">LIKE</span> <span class="s">'75%'</span>;</span></div><div class="cur" style="--cc:#30d158;left:132px;top:33px" data-n="Bob"></div><div class="ptr" style="--cc:#bf5af2;left:58%;top:50px"><svg viewBox="0 0 16 16"><path d="M2 1.5l11.5 6.2-5 1.4-2.3 4.8z"/></svg><span>Chloé</span></div></div></div></div>
+<div class="ft"><div class="ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></div><h3>Un vrai MySQL / MariaDB</h3><p>Base open_data du prof incluse (34 328 communes). Mêmes messages d’erreur, alias dans ORDER BY, fonctions de dates et de chaînes.</p></div>
+<div class="ft"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 013 3V20H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h6"/></svg></div><h3>Cours et 66 questions corrigées</h3><p>Vérification automatique de chaque requête, solutions protégées par le mot de passe du prof.</p></div>
+<div class="ft"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></div><h3>Scripts à rendre</h3><p>Export par partie du TP au format <code>NOM_partie.sql</code> : agrégation, jointures, LDD, INSERT / UPDATE / DELETE.</p></div>
+<div class="ft"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><path d="M7.8 16.2a6 6 0 010-8.4M16.2 7.8a6 6 0 010 8.4M5 19a10 10 0 010-14M19 5a10 10 0 010 14"/></svg></div><h3>Cours en direct</h3><p>Le prof pose une question, chacun répond, et lui seul voit les réponses. Il débloque les solutions une par une.</p></div>
+<div class="ft"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h6"/><path d="M16 15l2.5 2.5L22 14"/></svg></div><h3>Éditeur malin</h3><p>Coloration, autocomplétion des tables et colonnes (Ctrl + Espace), exécution avec Ctrl + Entrée, limite d’affichage réglable.</p></div>
+<div class="ft"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M11 18h2"/></svg></div><h3>Aussi sur téléphone</h3><p>La version navigateur s’ouvre sur iPhone, Android et tablette pour réviser n’importe où.</p></div>
+<div class="ft"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 3v5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9v-5z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Hors ligne et privé</h3><p>Tout reste sur ton ordinateur. Pas de compte en ligne, pas de pub. Sauvegarde de tes réponses en fichier <code>.sqlexo</code>.</p></div>
+</div></div></section>
+
+<section class="wrap" id="don"><div class="don">
+<div><h2>Soutenir SQL Student</h2>
+<p class="sub">L’application est gratuite et le restera, sans publicité. Elle est développée par un étudiant de BTS SIO. Un don, même petit, aide à la faire vivre.</p>
+<ul class="uses"><li><i>1</i><span><b>Signature des applications</b>Pour que Windows et macOS ne bloquent plus l’installation.</span></li><li><i>2</i><span><b>Une adresse de classe fixe</b>Pour ne plus changer d’adresse internet à chaque cours.</span></li><li><i>3</i><span><b>De nouveaux exercices</b>Plus de TP, de corrections et de nouvelles fonctions.</span></li></ul>
+</div>
+<div class="pot" id="pot">
+<h3>Faire un don</h3><p class="pm" style="margin:0">Choisis un montant, puis paie en toute sécurité sur la plateforme de don.</p>
+<div class="amts" role="group" aria-label="Montant"><button class="amt" type="button" data-a="2">2 €</button><button class="amt" type="button" data-a="5" aria-pressed="true">5 €</button><button class="amt" type="button" data-a="10">10 €</button><button class="amt" type="button" data-a="20">20 €</button></div>
+<a class="btn primary" id="donBtn" style="width:100%" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.3a4.3 4.3 0 017.5 2.5C19.5 15.4 12 20 12 20z"/></svg><span id="donTxt">Donner 5 €</span></a>
+<p class="pm" id="donNote" style="margin:12px 0 0">Merci ! Les dons ne sont pas obligatoires pour utiliser l’application.</p>
+</div>
+</div></section>
+
+<footer><div class="wrap"><span>SQL Student · version <span id="v2">2.4.1</span> · fait par Marcellin, BTS SIO</span><span><a href="#telecharger">Télécharger</a> · <a href="#classe">Rejoindre une classe</a> · <a href="#don">Faire un don</a></span></div></footer>
+
+<script>
+{
+// ===== À RÉGLER (une seule fois) =====
+const CONFIG = {
+  version: '2.4.1',
+  // dossier (ou adresse) où sont rangés les fichiers à télécharger, ex. 'telechargements/'
+  // ou 'https://github.com/TON-PSEUDO/sql-student/releases/latest/download/'
+  fichiers: 'https://github.com/duchatelmarcellin-coder/sql-student/releases/latest/download/',
+  // lien de don (PayPal.me, Ko-fi, Lydia, Buy Me a Coffee…). Vide = bouton désactivé.
+  // Avec PayPal.me, le montant est ajouté tout seul : 'https://paypal.me/TON-PSEUDO'
+  don: 'https://paypal.me/DuchatelMarcellin',
+};
+// =====================================
+const V = CONFIG.version;
+const OS = [
+  { id: 'win', nom: 'Windows', info: 'Windows 10 et 11, 64 bits', icon: '<path d="M3 5.3l7.4-1v7.2H3zM11.4 4.1L21 2.8v8.7h-9.6zM3 12.5h7.4v7.2L3 18.7zM11.4 12.5H21v8.7l-9.6-1.3z"/>',
+    dl: [{ f: `Installer_SQL_Student_${V}.exe`, t: 'Installeur', mo: 96, main: 1 }, { f: 'SQL_Student_Windows.zip', t: 'Sans installation (.zip)', mo: 130 }],
+    steps: ['Double-clique sur l’installeur.', 'Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même ».', 'Suivant → Installer → Terminer. Pas besoin d’être administrateur.'] },
+  { id: 'mac', nom: 'Mac', info: 'macOS 11 ou plus récent', icon: '<path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8c-1.5 0-2.9.9-3.7 2.3-1.6 2.8-.4 6.9 1.1 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.8-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2.3-.9-2.3-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.7-1 2.8 1 .1 2.1-.5 2.7-1.3z"/>',
+    dl: [{ f: `Installer_SQL_Student_${V}_Apple_Silicon.pkg`, t: 'Apple Silicon (M1–M4, MacBook Neo)', mo: 119, main: 1 }, { f: `Installer_SQL_Student_${V}_Intel.pkg`, t: 'Mac Intel', mo: 125 }],
+    steps: ['Menu Pomme → « À propos de ce Mac » : « Puce Apple » = Apple Silicon, « Intel » = Mac Intel.', 'Ouvre le .pkg. Si macOS bloque : Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ».', 'Continuer → Installer. L’appli s’ouvre ensuite sans message.'],
+    more: [{ f: 'SQL_Student_Mac_Apple_Silicon.zip', t: 'Apple Silicon (.zip)', mo: 116 }, { f: 'SQL_Student_Mac_Intel.zip', t: 'Intel (.zip)', mo: 123 }] },
+  { id: 'lin', nom: 'Linux', info: 'Ubuntu, Debian, Mint… 64 bits', icon: '<path d="M12 2.5c-2.4 0-3.6 2-3.6 4.4 0 1.5.2 2.4-.9 4-1.3 1.8-2.6 3.8-2.6 6.2 0 .6.1 1.2.4 1.6-.9.5-1.6 1-1.4 1.7.3 1 2.5.6 3.6 1 1.2.5 2.2.6 3 .1.6.3 1.6.4 2.3.1 1-.5 2.1-.4 3.2-.8 1-.4 2.8 0 2.9-1.2.1-.6-.5-1-1.2-1.5.4-.6.5-1.4.3-2.2-.4-2-1.7-3.6-2.9-5.2-1-1.4-.6-2.6-.7-4C15.6 4.6 14.4 2.5 12 2.5z"/>',
+    dl: [{ f: 'SQL_Student_Linux.tar.gz', t: 'Sans droits admin (.tar.gz)', mo: 123, main: 1 }, { f: `sql-student_${V}_amd64.deb`, t: 'Paquet .deb (avec sudo)', mo: 90 }, { f: `SQL_Student_${V}.AppImage`, t: 'AppImage', mo: 125 }],
+    term: `tar -xzf SQL_Student_Linux.tar.gz\ncd "SQL Student"\n./sql-student`,
+    steps: ['Télécharge l’archive dans ton dossier perso.', 'Clic droit dans le dossier → « Ouvrir un terminal ici », puis :'] },
+];
+const ua = navigator.userAgent, plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+const mine = /Win/i.test(plat + ua) ? 'win' : /Mac/i.test(plat + ua) && !/iPhone|iPad/i.test(ua) ? 'mac' : /Linux|X11/i.test(plat + ua) && !/Android/i.test(ua) ? 'lin' : null;
+const mobile = /iPhone|iPad|Android/i.test(ua);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const url = (f) => CONFIG.fichiers + encodeURIComponent(f);
+const dlIc = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>';
+const link = (d) => `<a class="${d.main ? 'main' : ''}" href="${esc(url(d.f))}" download>${dlIc}<b>${esc(d.t)}</b><span class="sz">${d.mo} Mo</span></a>`;
+document.getElementById('os').innerHTML = OS.map((o) => `<div class="card${o.id === mine ? ' me' : ''}" id="os-${o.id}">${o.id === mine ? '<span class="tag">Ton ordinateur</span>' : ''}
+  <div class="osic"><svg viewBox="0 0 24 24">${o.icon}</svg></div><div><h3>${o.nom}</h3><span class="pm">${o.info}</span></div>
+  <div class="dl">${o.dl.map(link).join('')}</div>
+  <ol class="steps">${o.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${o.term ? `<pre class="term">${esc(o.term)}</pre>` : ''}
+  ${o.more ? `<details><summary>Versions sans installation (.zip)</summary><div class="dl" style="margin-top:8px">${o.more.map(link).join('')}</div></details>` : ''}</div>`).join('');
+const vs = ['v', 'v2']; vs.forEach((i) => { document.getElementById(i).textContent = V; });
+const hero = document.getElementById('heroDl'), heroOs = document.getElementById('heroOs');
+if (mobile) { hero.href = 'app/index.html'; hero.innerHTML = document.getElementById('heroWeb').innerHTML; hero.lastElementChild.textContent = 'Ouvrir sur ce téléphone'; document.getElementById('heroWeb').hidden = true; heroOs.textContent = 'Sur téléphone, SQL Student s’ouvre dans le navigateur. L’application s’installe sur Windows, Mac et Linux.'; }
+else if (mine) { const o = OS.find((x) => x.id === mine); const d = o.dl[0]; hero.href = url(d.f); hero.setAttribute('download', ''); hero.lastElementChild.textContent = 'Télécharger pour ' + o.nom; heroOs.innerHTML = `${esc(d.t)} · ${d.mo} Mo · <a href="#telecharger">autres systèmes</a>`; }
+// rejoindre une classe : même règle d'adresse que l'appli
+document.getElementById('joinF').addEventListener('submit', (e) => {
+  e.preventDefault(); const msg = document.getElementById('joinMsg'); let s = document.getElementById('addr').value.trim(); msg.className = 'msg';
+  if (!s) { msg.className = 'msg err'; msg.textContent = 'Colle l’adresse donnée par ton prof.'; return; }
+  if (!/^https?:\/\//i.test(s)) { const host = s.split(/[/:]/)[0]; s = (/^(\d+\.){3}\d+$|^localhost$/i.test(host) ? 'http://' : 'https://') + s; }
+  let u; try { u = new URL(s); if (!u.port && u.protocol === 'http:') u.port = '8787'; } catch (x) { msg.className = 'msg err'; msg.textContent = 'Adresse invalide : elle ressemble à 192.168.10.5 ou https://xxxx.trycloudflare.com'; return; }
+  msg.innerHTML = 'Ouverture de <code>' + esc(u.origin) + '</code>… Si rien ne s’ouvre, <a href="' + esc(u.origin) + '" target="_blank" rel="noopener">clique ici</a>.';
+  window.open(u.origin, '_blank', 'noopener');
+});
+// dons
+let amt = 5; const donBtn = document.getElementById('donBtn'), donTxt = document.getElementById('donTxt');
+const setDon = () => {
+  donTxt.textContent = 'Donner ' + amt + ' €';
+  if (!CONFIG.don) { donBtn.setAttribute('aria-disabled', 'true'); donBtn.removeAttribute('href'); document.getElementById('donNote').textContent = 'Les dons ouvrent bientôt. Merci de ton soutien !'; return; }
+  donBtn.href = /paypal\.me\//i.test(CONFIG.don) ? CONFIG.don.replace(/\/$/, '') + '/' + amt + 'EUR' : CONFIG.don;
+};
+document.querySelectorAll('.amt').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.amt').forEach((x) => x.setAttribute('aria-pressed', x === b)); amt = +b.dataset.a; setDon(); }));
+setDon();
+}
+</script>
